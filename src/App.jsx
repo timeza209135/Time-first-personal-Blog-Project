@@ -1,5 +1,6 @@
 import HeroSection from './components/HeroSection'; 
 import NavBar from './components/NavBar';
+import Footer from './components/Footer';
 
 function App() {
   return (
@@ -8,6 +9,7 @@ function App() {
       <main>
         <HeroSection />
       </main>
+      <Footer />
     </div>
   );
 }
