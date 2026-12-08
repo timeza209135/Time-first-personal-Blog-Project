@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 
 function App() {
   return (
+    // โครงหน้าเว็บทั้งหน้า
     <div className="min-h-screen bg-[#F9F8F6] font-sans text-stone-800">
       <NavBar />
       <main>
