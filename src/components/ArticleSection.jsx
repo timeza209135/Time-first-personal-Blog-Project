@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { cn } from "@/lib/utils";
 import BlogCard from "@/components/BlogCard";
 import { blogPosts } from "@/data/blogPosts";
 import { Input } from "@/components/ui/input";
@@ -21,17 +20,21 @@ const categoryItems = [
 ];
 
 // ช่องค้นหาบทความ พร้อมไอคอนแว่นขยาย
-function SearchField({ className = "", inputClassName = "" }) {
+function SearchField({
+  className = "",
+  inputClassName = "",
+  value,
+  onChange,
+}) {
   return (
     <div className={`relative ${className}`}>
       <Input
         type="text"
         placeholder="Search"
         aria-label="Search"
-        className={cn(
-          "h-14 w-full rounded-xl border-[#DAD6D1] bg-white pr-12 pl-4 font-['Poppins'] text-[16px] leading-[24px] text-[#26231E] shadow-none placeholder:text-[#75716B] focus-visible:border-[#75716B] focus-visible:ring-0 md:text-[16px]",
-          inputClassName
-        )}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`${inputClassName || "h-14"} w-full rounded-xl border-[#DAD6D1] bg-white pr-12 pl-4 font-['Poppins'] text-[16px] leading-[24px] text-[#26231E] shadow-none placeholder:text-[#75716B] focus-visible:border-[#75716B] focus-visible:ring-0 md:text-[16px]`}
       />
       <Search
         className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-[#75716B]"
@@ -44,12 +47,21 @@ function SearchField({ className = "", inputClassName = "" }) {
 
 function ArticleSection() {
   const [selectedCategory, setSelectedCategory] = useState("Highlight");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Highlight แสดงบทความทั้งหมด ส่วนหมวดอื่นกรองตาม category ของโพสต์
-  const filteredPosts =
-    selectedCategory === "Highlight"
-      ? blogPosts
-      : blogPosts.filter((post) => post.category === selectedCategory);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  // Highlight แสดงทุกหมวด ส่วนหมวดอื่นกรองตาม category
+  // คำค้นกรองชื่อเรื่อง คำโปรย และชื่อผู้เขียนพร้อมกัน
+  const filteredPosts = blogPosts.filter((post) => {
+    const matchesCategory =
+      selectedCategory === "Highlight" || post.category === selectedCategory;
+    const searchableText =
+      `${post.title} ${post.description} ${post.author}`.toLowerCase();
+    const matchesSearch = searchableText.includes(normalizedQuery);
+
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <section className="w-full bg-[#F9F8F6]">
@@ -61,7 +73,7 @@ function ArticleSection() {
 
         {/* ตัวกรองบนมือถือ: ค้นหา + ดรอปดาวน์หมวดหมู่ */}
         <div className="-mx-6 mt-6 flex flex-col gap-6 bg-[#EFEEEC] px-6 py-6 lg:hidden">
-          <SearchField />
+          <SearchField value={searchQuery} onChange={setSearchQuery} />
 
           {/* ดรอปดาวน์เลือกหมวดหมู่ */}
           <div className="flex flex-col gap-2">
@@ -112,23 +124,34 @@ function ArticleSection() {
             })}
           </div>
 
-          <SearchField className="w-[320px] shrink-0" inputClassName="h-12" />
+          <SearchField
+            className="w-[320px] shrink-0"
+            inputClassName="h-12"
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
         </div>
 
-        {/* กริดการ์ดบทความ เรียงจากข้อมูล blogPosts */}
-        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12">
-          {filteredPosts.map((post) => (
-            <BlogCard
-              key={post.id}
-              image={post.image}
-              category={post.category}
-              title={post.title}
-              description={post.description}
-              author={post.author}
-              date={post.date}
-            />
-          ))}
-        </div>
+        {/* กริดการ์ดบทความ เรียงจากข้อมูลที่ผ่านตัวกรอง */}
+        {filteredPosts.length === 0 ? (
+          <p className="mt-10 font-['Poppins'] text-[16px] leading-[24px] text-[#75716B]">
+            No articles match your search.
+          </p>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12">
+            {filteredPosts.map((post) => (
+              <BlogCard
+                key={post.id}
+                image={post.image}
+                category={post.category}
+                title={post.title}
+                description={post.description}
+                author={post.author}
+                date={post.date}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
