@@ -1,18 +1,20 @@
-import { useState } from "react";
 import { Copy, Smile } from "lucide-react";
+import { toast } from "sonner";
 
 // แถบไลค์ คัดลอกลิงก์ และแชร์ของหน้าบทความ
 function LikeShareBar({ likes, onLike }) {
-  const [copied, setCopied] = useState(false);
-
   const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy link:", error);
-    }
+    await navigator.clipboard.writeText(window.location.href);
+    toast.success("Copied!", {
+      description: "This article has been copied to your clipboard.",
+      icon: null,
+      classNames: {
+        toast: "!bg-[#22C55E] !text-white !border-none",
+        title: "!text-white !font-semibold",
+        description: "!text-white",
+        closeButton: "!bg-[#22C55E] !text-white !border-white/40",
+      },
+    });
   };
 
   return (
@@ -33,7 +35,7 @@ function LikeShareBar({ likes, onLike }) {
           className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#DAD6D1] bg-white px-6 font-['Poppins'] text-[16px] leading-[24px] font-medium text-[#26231E]"
         >
           <Copy className="size-4" strokeWidth={1.75} />
-          {copied ? "Copied" : "Copy link"}
+          Copy
         </button>
         <a
           href="https://www.facebook.com/"
