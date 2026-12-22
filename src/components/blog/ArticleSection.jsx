@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
 import { Search } from "lucide-react";
 import BlogCard from "@/components/blog/BlogCard";
@@ -57,13 +58,16 @@ function appendUniquePosts(currentPosts, incomingPosts) {
   return [...currentPosts, ...uniqueIncomingPosts];
 }
 
-// ช่องค้นหาบทความ พร้อมไอคอนแว่นขยาย
+// ช่องค้นหาบทความ พร้อมไอคอนแว่นขยาย และรายการผลลัพธ์จาก Server
 function SearchField({
   className = "",
   inputClassName = "",
   value,
   onChange,
+  results,
 }) {
+  const shouldShowDropdown = value.trim() !== "" && results.length > 0;
+
   return (
     <div className={`relative ${className}`}>
       <Input
@@ -79,6 +83,21 @@ function SearchField({
         strokeWidth={1.75}
         aria-hidden="true"
       />
+
+      {shouldShowDropdown ? (
+        <ul className="absolute z-20 mt-2 max-h-[320px] w-full overflow-y-auto rounded-xl bg-white py-2 shadow-lg">
+          {results.map((post) => (
+            <li key={post.id}>
+              <Link
+                to={`/post/${post.id}`}
+                className="block px-4 py-3 font-['Poppins'] text-[16px] leading-[24px] text-[#75716B] hover:bg-[#EFEEEC] hover:text-[#26231E]"
+              >
+                {post.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -86,6 +105,7 @@ function SearchField({
 function ArticleSection() {
   const [selectedCategory, setSelectedCategory] = useState("Highlight");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -148,6 +168,38 @@ function ArticleSection() {
     };
   }, [selectedCategory]);
 
+  // พิมพ์ค้นหาแล้วขอผลจาก Server ด้วย keyword ไม่กรองจากบทความที่โหลดมาแล้ว
+  useEffect(() => {
+    const keyword = searchQuery.trim();
+
+    if (!keyword) {
+      setSearchResults([]);
+      return;
+    }
+
+    let isCancelled = false;
+
+    const fetchSearchResults = async () => {
+      try {
+        const response = await axios.get(POSTS_API_URL, {
+          params: { keyword },
+        });
+
+        if (!isCancelled) {
+          setSearchResults(response.data.posts);
+        }
+      } catch (error) {
+        console.error("Failed to search posts:", error);
+      }
+    };
+
+    fetchSearchResults();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [searchQuery]);
+
   // กด View more แล้วโหลดอีก 6 รายการ มาต่อท้ายของเดิม
   const handleViewMore = async () => {
     if (isLoading || isLoadingMore || !hasMore) {
@@ -182,16 +234,6 @@ function ArticleSection() {
     }
   };
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  // คำค้นกรองชื่อเรื่อง คำโปรย และชื่อผู้เขียนพร้อมกัน
-  const filteredPosts = posts.filter((post) => {
-    const searchableText =
-      `${post.title} ${post.description} ${post.author}`.toLowerCase();
-
-    return searchableText.includes(normalizedQuery);
-  });
-
   return (
     <section className="w-full bg-[#F9F8F6]">
       <div className="mx-auto max-w-[1440px] px-6 pt-2 pb-10 lg:px-[120px] lg:pb-[60px]">
@@ -202,7 +244,11 @@ function ArticleSection() {
 
         {/* ตัวกรองบนมือถือ: ค้นหา + ดรอปดาวน์หมวดหมู่ */}
         <div className="-mx-6 mt-6 flex flex-col gap-6 bg-[#EFEEEC] px-6 py-6 lg:hidden">
-          <SearchField value={searchQuery} onChange={setSearchQuery} />
+          <SearchField
+            value={searchQuery}
+            onChange={setSearchQuery}
+            results={searchResults}
+          />
 
           {/* ดรอปดาวน์เลือกหมวดหมู่ */}
           <div className="flex flex-col gap-2">
@@ -258,6 +304,7 @@ function ArticleSection() {
             inputClassName="h-12"
             value={searchQuery}
             onChange={setSearchQuery}
+            results={searchResults}
           />
         </div>
 
@@ -275,14 +322,14 @@ function ArticleSection() {
             <p className="font-['Poppins'] text-[16px] leading-[24px] text-[#75716B]">
               Loading...
             </p>
-          ) : filteredPosts.length === 0 ? (
+          ) : posts.length === 0 ? (
             <p className="font-['Poppins'] text-[16px] leading-[24px] text-[#75716B]">
-              No articles match your search.
+              No articles found.
             </p>
           ) : (
             <>
               <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12">
-                {filteredPosts.map((post) => (
+                {posts.map((post) => (
                   <BlogCard
                     key={post.id}
                     id={post.id}
