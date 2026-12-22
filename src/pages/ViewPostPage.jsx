@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
-import AuthRequiredDialog from "@/components/AuthRequiredDialog";
-import LikeShareBar from "./LikeShareBar";
-import CommentSection from "./CommentSection";
-import NotFoundPage from "../../components/NotFoundPage";
+import AuthRequiredDialog from "@/components/auth/AuthRequiredDialog";
+import LikeShareBar from "@/components/blog/LikeShareBar";
+import CommentSection from "@/components/blog/CommentSection";
+import NotFoundPage from "@/pages/NotFoundPage";
 
 const POSTS_API_URL = "https://blog-post-project-api.vercel.app/posts";
 const AUTHOR_IMAGE =
@@ -169,7 +169,6 @@ function ViewPostPage() {
         </div>
 
         <LikeShareBar likes={post.likes} onLike={handleLike} />
-
         <CommentSection
           comments={comments}
           isLoggedIn={isLoggedIn}

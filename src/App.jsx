@@ -1,10 +1,10 @@
 import { Route, Routes } from "react-router-dom";
-import NavBar from "./components/NavBar";
-import Footer from "./components/Footer";
-import ScrollToTop from "./components/ScrollToTop";
+import NavBar from "./components/layout/NavBar";
+import Footer from "./components/layout/Footer";
+import ScrollToTop from "./components/layout/ScrollToTop";
 import HomePage from "./pages/HomePage";
-import ViewPostPage from "./pages/ViewPost/ViewPostPage";
-import NotFoundPage from "./components/NotFoundPage";
+import ViewPostPage from "./pages/ViewPostPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
   return (
