@@ -1,15 +1,19 @@
+import { Link } from "react-router-dom";
+
 // การ์ดบทความ 1 ใบ
-function BlogCard({ image, category, title, description, author, date }) {
+function BlogCard({ id, image, category, title, description, author, date }) {
+  const postPath = `/post/${id}`;
+
   return (
     <div className="flex flex-col gap-4">
       {/* รูปปกบทความ */}
-      <a href="#" className="relative h-[212px] sm:h-[360px]">
+      <Link to={postPath} className="relative h-[212px] sm:h-[360px]">
         <img
           className="w-full h-full object-cover rounded-md"
           src={image}
           alt={title}
         />
-      </a>
+      </Link>
       <div className="flex flex-col">
         {/* ป้ายหมวดหมู่ */}
         <div className="flex">
@@ -18,11 +22,11 @@ function BlogCard({ image, category, title, description, author, date }) {
           </span>
         </div>
         {/* ชื่อเรื่อง */}
-        <a href="#">
+        <Link to={postPath}>
           <h2 className="text-start font-bold text-xl mb-2 line-clamp-2 hover:underline">
             {title}
           </h2>
-        </a>
+        </Link>
         {/* คำโปรย สรุปสั้นๆ */}
         <p className="text-muted-foreground text-sm mb-4 flex-grow line-clamp-3">
           {description}

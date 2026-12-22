@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import logoImg from '../assets/hh..png';
 
 function NavBar() {
@@ -9,13 +10,13 @@ function NavBar() {
         <div className="max-w-[1440px] mx-auto min-h-[80px] py-[16px] px-6 lg:px-[120px] flex items-center justify-between">
           
           {/* โลโก้เว็บไซต์ */}
-          <a href="/" className="inline-block">
+          <Link to="/" className="inline-block">
             <img
               src={logoImg}
               alt="hh. logo"
               className="w-[41.56px] h-[21.91px] object-contain"
             />
-          </a>
+          </Link>
   
           {/* ปุ่ม Log in และ Sign up (แสดงเฉพาะหน้าจอขนาดกลางขึ้นไป) */}
           <div className="hidden md:flex items-center space-x-3">
