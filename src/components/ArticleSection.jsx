@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { Search } from "lucide-react";
 import BlogCard from "@/components/BlogCard";
-import { blogPosts } from "@/data/blogPosts";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -11,6 +11,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const POSTS_API_URL = "https://blog-post-project-api.vercel.app/posts";
+const POSTS_PER_PAGE = 6;
+
 // รายการหมวดหมู่สำหรับตัวกรอง
 const categoryItems = [
   { id: 1, label: "Highlight", value: "Highlight" },
@@ -18,6 +21,41 @@ const categoryItems = [
   { id: 3, label: "Inspiration", value: "Inspiration" },
   { id: 4, label: "General", value: "General" },
 ];
+
+// แปลงวันที่ ISO 8601 จาก API เป็นรูปแบบเช่น 11 September 2024
+function formatPostDate(isoDate) {
+  return new Date(isoDate).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+// สร้าง Query Parameters สำหรับดึงบทความทีละหน้า
+function buildPostsParams(category, page) {
+  const params = {
+    page,
+    limit: POSTS_PER_PAGE,
+  };
+
+  // Highlight แสดงทุกหมวด หมวดอื่นส่ง Parameter category ไปที่ API
+  if (category !== "Highlight") {
+    params.category = category;
+  }
+
+  return params;
+}
+
+// ต่อบทความหน้าใหม่เข้ากับรายการเดิม โดยตัดโพสต์ที่ id ซ้ำออก
+function appendUniquePosts(currentPosts, incomingPosts) {
+  const existingIds = currentPosts.map((post) => post.id);
+  const uniqueIncomingPosts = incomingPosts.filter(
+    (post) => !existingIds.includes(post.id),
+  );
+
+  return [...currentPosts, ...uniqueIncomingPosts];
+}
 
 // ช่องค้นหาบทความ พร้อมไอคอนแว่นขยาย
 function SearchField({
@@ -48,19 +86,110 @@ function SearchField({
 function ArticleSection() {
   const [selectedCategory, setSelectedCategory] = useState("Highlight");
   const [searchQuery, setSearchQuery] = useState("");
+  const [posts, setPosts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [articlesMinHeight, setArticlesMinHeight] = useState(0);
+  const articlesAreaRef = useRef(null);
+  const requestIdRef = useRef(0);
+
+  // เปลี่ยนหมวดแล้วเคลียร์การ์ดทันที โชว์ Loading และกันความสูงไว้ไม่ให้หน้าเด้ง
+  const handleCategoryChange = (category) => {
+    if (category === selectedCategory) {
+      return;
+    }
+
+    const currentHeight = articlesAreaRef.current?.offsetHeight ?? 0;
+
+    if (currentHeight > 0) {
+      setArticlesMinHeight(currentHeight);
+    }
+
+    requestIdRef.current += 1;
+    setSelectedCategory(category);
+    setPosts([]);
+    setPage(1);
+    setHasMore(false);
+    setIsLoading(true);
+    setIsLoadingMore(false);
+  };
+
+  // ดึงบทความหน้าแรกจาก API เมื่อเปิดหน้า หรือเมื่อเปลี่ยนหมวดหมู่
+  useEffect(() => {
+    let isCancelled = false;
+    const requestId = requestIdRef.current;
+
+    const fetchPosts = async () => {
+      try {
+        const response = await axios.get(POSTS_API_URL, {
+          params: buildPostsParams(selectedCategory, 1),
+        });
+
+        if (!isCancelled && requestId === requestIdRef.current) {
+          setPosts(response.data.posts);
+          setPage(response.data.currentPage);
+          setHasMore(Boolean(response.data.nextPage));
+        }
+      } catch (error) {
+        console.error("Failed to fetch posts:", error);
+      } finally {
+        if (!isCancelled && requestId === requestIdRef.current) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchPosts();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [selectedCategory]);
+
+  // กด View more แล้วโหลดอีก 6 รายการ มาต่อท้ายของเดิม
+  const handleViewMore = async () => {
+    if (isLoading || isLoadingMore || !hasMore) {
+      return;
+    }
+
+    const requestId = requestIdRef.current;
+    const nextPage = page + 1;
+
+    setIsLoadingMore(true);
+
+    try {
+      const response = await axios.get(POSTS_API_URL, {
+        params: buildPostsParams(selectedCategory, nextPage),
+      });
+
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
+      setPosts((currentPosts) =>
+        appendUniquePosts(currentPosts, response.data.posts),
+      );
+      setPage(response.data.currentPage);
+      setHasMore(Boolean(response.data.nextPage));
+    } catch (error) {
+      console.error("Failed to fetch more posts:", error);
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setIsLoadingMore(false);
+      }
+    }
+  };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  // Highlight แสดงทุกหมวด ส่วนหมวดอื่นกรองตาม category
   // คำค้นกรองชื่อเรื่อง คำโปรย และชื่อผู้เขียนพร้อมกัน
-  const filteredPosts = blogPosts.filter((post) => {
-    const matchesCategory =
-      selectedCategory === "Highlight" || post.category === selectedCategory;
+  const filteredPosts = posts.filter((post) => {
     const searchableText =
       `${post.title} ${post.description} ${post.author}`.toLowerCase();
-    const matchesSearch = searchableText.includes(normalizedQuery);
 
-    return matchesCategory && matchesSearch;
+    return searchableText.includes(normalizedQuery);
   });
 
   return (
@@ -82,7 +211,7 @@ function ArticleSection() {
             </span>
             <Select
               value={selectedCategory}
-              onValueChange={setSelectedCategory}
+              onValueChange={handleCategoryChange}
               items={categoryItems}
             >
               <SelectTrigger className="h-14! w-full rounded-xl border-[#DAD6D1] bg-white px-4 font-['Poppins'] text-[16px] font-medium text-[#43403B] shadow-none focus-visible:ring-0 [&_svg]:text-[#26231E]">
@@ -111,7 +240,7 @@ function ArticleSection() {
                   key={id}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setSelectedCategory(value)}
+                  onClick={() => handleCategoryChange(value)}
                   className={
                     isActive
                       ? "cursor-pointer rounded-[8px] bg-[#DAD6D1] px-4 py-2 font-['Poppins'] text-[16px] leading-[24px] font-medium text-[#26231E]"
@@ -132,26 +261,58 @@ function ArticleSection() {
           />
         </div>
 
-        {/* กริดการ์ดบทความ เรียงจากข้อมูลที่ผ่านตัวกรอง */}
-        {filteredPosts.length === 0 ? (
-          <p className="mt-10 font-['Poppins'] text-[16px] leading-[24px] text-[#75716B]">
-            No articles match your search.
-          </p>
-        ) : (
-          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12">
-            {filteredPosts.map((post) => (
-              <BlogCard
-                key={post.id}
-                image={post.image}
-                category={post.category}
-                title={post.title}
-                description={post.description}
-                author={post.author}
-                date={post.date}
-              />
-            ))}
-          </div>
-        )}
+        {/* กริดการ์ดบทความ จากข้อมูลที่ดึงมาจาก Server */}
+        <div
+          ref={articlesAreaRef}
+          className="mt-10"
+          style={
+            isLoading && articlesMinHeight > 0
+              ? { minHeight: articlesMinHeight }
+              : undefined
+          }
+        >
+          {isLoading ? (
+            <p className="font-['Poppins'] text-[16px] leading-[24px] text-[#75716B]">
+              Loading...
+            </p>
+          ) : filteredPosts.length === 0 ? (
+            <p className="font-['Poppins'] text-[16px] leading-[24px] text-[#75716B]">
+              No articles match your search.
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12">
+                {filteredPosts.map((post) => (
+                  <BlogCard
+                    key={post.id}
+                    image={post.image}
+                    category={post.category}
+                    title={post.title}
+                    description={post.description}
+                    author={post.author}
+                    date={formatPostDate(post.date)}
+                  />
+                ))}
+              </div>
+
+              {isLoadingMore ? (
+                <p className="mt-10 text-center font-['Poppins'] text-[16px] leading-[24px] text-[#75716B]">
+                  Loading...
+                </p>
+              ) : hasMore ? (
+                <div className="mt-10 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={handleViewMore}
+                    className="cursor-pointer font-['Poppins'] text-[16px] leading-[24px] font-medium text-[#26231E] underline underline-offset-4"
+                  >
+                    View more
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
       </div>
     </section>
   );
