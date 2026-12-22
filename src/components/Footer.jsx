@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { CircleUser, Mail } from "lucide-react";
 import githubIcon from "../assets/github-icon.svg";
 
@@ -45,12 +46,12 @@ function Footer() {
 
       {/* ลิงก์กลับหน้าแรก */}
       <div>
-        <a
-          href="/"
+        <Link
+          to="/"
           className="font-['Poppins'] font-medium text-[16px] leading-[24px] tracking-normal underline decoration-solid text-[#26231E] hover:opacity-80 transition duration-200"
         >
           Home page
-        </a>
+        </Link>
       </div>
     </footer>
   );
