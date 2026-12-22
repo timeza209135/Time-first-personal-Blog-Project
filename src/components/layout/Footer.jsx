@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { CircleUser, Mail } from "lucide-react";
-import githubIcon from "../assets/github-icon.svg";
+import githubIcon from "@/assets/github-icon.svg";
 
 // สไตล์ปุ่มไอคอนกลม
 const iconLinkClass =

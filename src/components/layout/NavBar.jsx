@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import logoImg from '../assets/hh..png';
+import logoImg from "@/assets/hh..png";
 
 function NavBar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
