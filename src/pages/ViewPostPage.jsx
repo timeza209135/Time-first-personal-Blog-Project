@@ -6,6 +6,7 @@ import AuthRequiredDialog from "@/components/auth/AuthRequiredDialog";
 import LikeShareBar from "@/components/blog/LikeShareBar";
 import CommentSection from "@/components/blog/CommentSection";
 import NotFoundPage from "@/pages/NotFoundPage";
+import { useAuth } from "@/hooks/useAuth";
 
 const POSTS_API_URL = "https://blog-post-project-api.vercel.app/posts";
 const AUTHOR_IMAGE =
@@ -28,9 +29,9 @@ function ViewPostPage() {
   const [isNotFound, setIsNotFound] = useState(false);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [comments, setComments] = useState([]);
-
-  // ยังไม่มีระบบล็อกอิน จึงถือว่าผู้ใช้ยังไม่ได้ลงชื่อเข้าใช้
-  const isLoggedIn = false;
+  const [likes, setLikes] = useState(0);
+  const [hasLiked, setHasLiked] = useState(false);
+  const { currentUser, isLoggedIn } = useAuth();
 
   // ดึงบทความจาก API ตาม postId ใน URL
   useEffect(() => {
@@ -40,12 +41,14 @@ function ViewPostPage() {
       setIsLoading(true);
       setIsNotFound(false);
       setPost(null);
+      setHasLiked(false);
 
       try {
         const response = await axios.get(`${POSTS_API_URL}/${postId}`);
 
         if (!isCancelled) {
           setPost(response.data);
+          setLikes(response.data.likes);
         }
       } catch (error) {
         console.error("Failed to fetch post:", error);
@@ -77,8 +80,20 @@ function ViewPostPage() {
     return false;
   };
 
+  // ถ้าล็อกอินแล้ว กดไลค์ครั้งแรกให้เพิ่ม 1 กดซ้ำให้ยกเลิกไลค์
   const handleLike = () => {
-    requireAuth();
+    if (requireAuth()) {
+      return;
+    }
+
+    if (hasLiked) {
+      setLikes((currentLikes) => currentLikes - 1);
+      setHasLiked(false);
+      return;
+    }
+
+    setLikes((currentLikes) => currentLikes + 1);
+    setHasLiked(true);
   };
 
   // จุดต่อสำหรับส่งคอมเมนต์จริงในภายหลัง ตอนนี้ยังไม่มี API คอมเมนต์
@@ -86,7 +101,7 @@ function ViewPostPage() {
     setComments((currentComments) => [
       {
         id: Date.now(),
-        name: "You",
+        name: currentUser?.name || "You",
         createdAt: new Date().toISOString(),
         text,
       },
@@ -168,7 +183,7 @@ function ViewPostPage() {
           </aside>
         </div>
 
-        <LikeShareBar likes={post.likes} onLike={handleLike} />
+        <LikeShareBar likes={likes} onLike={handleLike} />
         <CommentSection
           comments={comments}
           isLoggedIn={isLoggedIn}
