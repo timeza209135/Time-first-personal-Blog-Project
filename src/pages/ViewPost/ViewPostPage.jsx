@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
-import { Copy, Smile } from "lucide-react";
 import AuthRequiredDialog from "@/components/AuthRequiredDialog";
+import LikeShareBar from "./LikeShareBar";
 import CommentSection from "./CommentSection";
 import NotFoundPage from "../../components/NotFoundPage";
 
@@ -27,7 +27,6 @@ function ViewPostPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isNotFound, setIsNotFound] = useState(false);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [comments, setComments] = useState([]);
 
   // ยังไม่มีระบบล็อกอิน จึงถือว่าผู้ใช้ยังไม่ได้ลงชื่อเข้าใช้
@@ -93,16 +92,6 @@ function ViewPostPage() {
       },
       ...currentComments,
     ]);
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy link:", error);
-    }
   };
 
   if (isLoading) {
@@ -179,55 +168,7 @@ function ViewPostPage() {
           </aside>
         </div>
 
-        {/* แถบไลค์ คัดลอกลิงก์ และแชร์ */}
-        <div className="mt-10 flex flex-col gap-4 rounded-[16px] bg-[#EFEEEC] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={handleLike}
-            className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#DAD6D1] bg-white px-6 font-['Poppins'] text-[16px] leading-[24px] font-medium text-[#26231E]"
-          >
-            <Smile className="size-5" strokeWidth={1.75} />
-            {post.likes}
-          </button>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#DAD6D1] bg-white px-6 font-['Poppins'] text-[16px] leading-[24px] font-medium text-[#26231E]"
-            >
-              <Copy className="size-4" strokeWidth={1.75} />
-              {copied ? "Copied" : "Copy link"}
-            </button>
-            <a
-              href="https://www.facebook.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Share on Facebook"
-              className="flex size-12 items-center justify-center rounded-full bg-[#3a3a3a] font-['Poppins'] text-[18px] font-semibold text-white hover:bg-black hover:-translate-y-0.5 transition duration-200"
-            >
-              f
-            </a>
-            <a
-              href="https://www.linkedin.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Share on LinkedIn"
-              className="flex size-12 items-center justify-center rounded-full bg-[#3a3a3a] font-['Poppins'] text-[14px] font-semibold text-white hover:bg-black hover:-translate-y-0.5 transition duration-200"
-            >
-              in
-            </a>
-            <a
-              href="https://twitter.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Share on Twitter"
-              className="flex size-12 items-center justify-center rounded-full bg-[#3a3a3a] font-['Poppins'] text-[16px] font-semibold text-white hover:bg-black hover:-translate-y-0.5 transition duration-200"
-            >
-              𝕏
-            </a>
-          </div>
-        </div>
+        <LikeShareBar likes={post.likes} onLike={handleLike} />
 
         <CommentSection
           comments={comments}
