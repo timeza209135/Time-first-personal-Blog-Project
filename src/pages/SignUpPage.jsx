@@ -5,42 +5,6 @@ import { isEmailTaken } from "@/lib/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const emptyForm = {
-  name: "",
-  username: "",
-  email: "",
-  password: "",
-};
-
-// ตรวจข้อมูลสมัครสมาชิก แล้วคืนข้อความ error ของแต่ละช่อง
-function validateSignUpForm(formValues) {
-  const errors = {};
-
-  if (!formValues.name.trim()) {
-    errors.name = "Please enter your name.";
-  }
-
-  if (!formValues.username.trim()) {
-    errors.username = "Please enter a username.";
-  }
-
-  if (!formValues.email.trim()) {
-    errors.email = "Please enter your email.";
-  } else if (!EMAIL_PATTERN.test(formValues.email.trim())) {
-    errors.email = "Email must be a valid email";
-  } else if (isEmailTaken(formValues.email)) {
-    errors.email = "Email is already taken, Please try another email.";
-  }
-
-  if (!formValues.password.trim()) {
-    errors.password = "Please enter a password.";
-  } else if (formValues.password.length < 8) {
-    errors.password = "Password must be at least 8 characters";
-  }
-
-  return errors;
-}
-
 function SignUpField({
   id,
   label,
@@ -82,33 +46,57 @@ function SignUpField({
 
 function SignUpPage() {
   const navigate = useNavigate();
-  const [formValues, setFormValues] = useState(emptyForm);
-  const [formErrors, setFormErrors] = useState({});
-
-  const handleChange = (field) => (event) => {
-    const nextValue = event.target.value;
-
-    setFormValues((currentValues) => ({
-      ...currentValues,
-      [field]: nextValue,
-    }));
-
-    if (formErrors[field]) {
-      setFormErrors((currentErrors) => ({
-        ...currentErrors,
-        [field]: "",
-      }));
-    }
-  };
+  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [nameErrorMessage, setNameErrorMessage] = useState("");
+  const [usernameErrorMessage, setUsernameErrorMessage] = useState("");
+  const [emailErrorMessage, setEmailErrorMessage] = useState("");
+  const [passwordErrorMessage, setPasswordErrorMessage] = useState("");
 
   // กด Sign up แล้วตรวจข้อมูล ถ้าผ่านให้ไปหน้าสำเร็จ โดยยังไม่บันทึกข้อมูลจริง
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    const errors = validateSignUpForm(formValues);
-    setFormErrors(errors);
+    const nameError = name.trim() === "";
+    const usernameError = username.trim() === "";
+    const emailEmpty = email.trim() === "";
+    const emailInvalid = !emailEmpty && !EMAIL_PATTERN.test(email.trim());
+    const emailTaken = !emailEmpty && !emailInvalid && isEmailTaken(email);
+    const passwordEmpty = password.trim() === "";
+    const passwordTooShort = !passwordEmpty && password.length < 8;
 
-    if (Object.keys(errors).length > 0) {
+    setNameErrorMessage(nameError ? "Please enter your name." : "");
+    setUsernameErrorMessage(usernameError ? "Please enter a username." : "");
+
+    if (emailEmpty) {
+      setEmailErrorMessage("Please enter your email.");
+    } else if (emailInvalid) {
+      setEmailErrorMessage("Email must be a valid email");
+    } else if (emailTaken) {
+      setEmailErrorMessage("Email is already taken, Please try another email.");
+    } else {
+      setEmailErrorMessage("");
+    }
+
+    if (passwordEmpty) {
+      setPasswordErrorMessage("Please enter a password.");
+    } else if (passwordTooShort) {
+      setPasswordErrorMessage("Password must be at least 8 characters");
+    } else {
+      setPasswordErrorMessage("");
+    }
+
+    if (
+      nameError ||
+      usernameError ||
+      emailEmpty ||
+      emailInvalid ||
+      emailTaken ||
+      passwordEmpty ||
+      passwordTooShort
+    ) {
       return;
     }
 
@@ -131,35 +119,47 @@ function SignUpPage() {
             id="name"
             label="Name"
             placeholder="Full name"
-            value={formValues.name}
-            error={formErrors.name}
-            onChange={handleChange("name")}
+            value={name}
+            error={nameErrorMessage}
+            onChange={(event) => {
+              setName(event.target.value);
+              setNameErrorMessage("");
+            }}
           />
           <SignUpField
             id="username"
             label="Username"
             placeholder="Username"
-            value={formValues.username}
-            error={formErrors.username}
-            onChange={handleChange("username")}
+            value={username}
+            error={usernameErrorMessage}
+            onChange={(event) => {
+              setUsername(event.target.value);
+              setUsernameErrorMessage("");
+            }}
           />
           <SignUpField
             id="email"
             label="Email"
             type="email"
             placeholder="Email"
-            value={formValues.email}
-            error={formErrors.email}
-            onChange={handleChange("email")}
+            value={email}
+            error={emailErrorMessage}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setEmailErrorMessage("");
+            }}
           />
           <SignUpField
             id="password"
             label="Password"
             type="password"
             placeholder="Password"
-            value={formValues.password}
-            error={formErrors.password}
-            onChange={handleChange("password")}
+            value={password}
+            error={passwordErrorMessage}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setPasswordErrorMessage("");
+            }}
           />
 
           <div className="mt-2 flex justify-center">
