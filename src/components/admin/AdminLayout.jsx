@@ -14,19 +14,19 @@ import {
 import logoImg from "@/assets/hh..png";
 import { ArticlesProvider } from "@/contexts/ArticlesProvider";
 import { useAuth } from "@/hooks/useAuth";
-import { ARTICLE_MANAGEMENT_PATH } from "@/lib/admin";
+import { ARTICLE_MANAGEMENT_PATH, CATEGORY_MANAGEMENT_PATH } from "@/lib/admin";
 
 // เมนูที่ยังไม่ได้ทำ จะแสดงไว้ก่อนโดยยังกดไม่ได้
 const menuItems = [
   { to: ARTICLE_MANAGEMENT_PATH, label: "Article management", icon: FileText },
-  { label: "Category management", icon: Folder },
+  { to: CATEGORY_MANAGEMENT_PATH, label: "Category management", icon: Folder },
   { label: "Profile", icon: User },
   { label: "Notification", icon: Bell },
   { label: "Reset password", icon: RotateCcw },
 ];
 
 const menuItemClass =
-  "flex h-16 w-full items-center gap-3 px-6 text-left text-[16px] leading-[24px] font-medium";
+  "flex h-16 w-full items-center gap-3 px-5 text-left text-[16px] leading-[24px] font-medium";
 
 // โครงหน้า admin ที่มี sidebar ด้านซ้าย
 function AdminLayout() {
@@ -100,7 +100,7 @@ function AdminLayout() {
                     }`
                   }
                 >
-                  <Icon className="size-5" strokeWidth={1.75} />
+                  <Icon className="size-5 shrink-0" strokeWidth={1.75} />
                   {label}
                 </NavLink>
               ) : (
