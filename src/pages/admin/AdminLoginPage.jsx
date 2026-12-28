@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { X } from "lucide-react";
+import { showAdminError } from "@/components/admin/adminToast";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -9,31 +9,10 @@ const ERROR_TOAST_ID = "admin-login-error";
 
 // แจ้งเตือนสีแดงเมื่อเข้าสู่ระบบ admin ไม่สำเร็จ
 function showLoginError() {
-  toast.custom(
-    (id) => (
-      <div
-        role="alert"
-        className="flex w-full items-start justify-between gap-4 rounded-lg bg-[#F04438] p-4 font-['Poppins'] text-white"
-      >
-        <div>
-          <p className="text-[16px] leading-[24px] font-semibold sm:text-[20px] sm:leading-[32px]">
-            Your password is incorrect or this email doesn't exist
-          </p>
-          <p className="mt-1 text-[14px] leading-[22px]">
-            Please try another password or email
-          </p>
-        </div>
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={() => toast.dismiss(id)}
-          className="mt-1 shrink-0 cursor-pointer hover:opacity-80"
-        >
-          <X className="size-5" strokeWidth={1.75} />
-        </button>
-      </div>
-    ),
-    { id: ERROR_TOAST_ID, className: "admin-login-toast" },
+  showAdminError(
+    "Your password is incorrect or this email doesn't exist",
+    "Please try another password or email",
+    ERROR_TOAST_ID,
   );
 }
 
