@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from "react-router-dom";
+import { matchPath, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider } from "./contexts/AuthProvider";
 import NavBar from "./components/layout/NavBar";
@@ -15,15 +15,20 @@ import ProfilePage from "./pages/ProfilePage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminPanelPage from "./pages/AdminPanelPage";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
+import AdminLayout from "./components/admin/AdminLayout";
 import ArticleManagementPage from "./pages/admin/ArticleManagementPage";
+import ArticleFormPage from "./pages/admin/ArticleFormPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import { ARTICLE_MANAGEMENT_PATH } from "./lib/admin";
 
 const memberPaths = ["/profile", "/reset-password", "/admin"];
-const adminPaths = ["/admin/login", "/admin/article-management"];
 
 function App() {
   const location = useLocation();
-  const isAdminPage = adminPaths.includes(location.pathname);
+  const isAdminPage = Boolean(
+    matchPath("/admin/login", location.pathname) ||
+      matchPath(`${ARTICLE_MANAGEMENT_PATH}/*`, location.pathname),
+  );
   const hideFooter = isAdminPage || memberPaths.includes(location.pathname);
 
   return (
@@ -64,13 +69,17 @@ function App() {
           />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route
-            path="/admin/article-management"
+            path={ARTICLE_MANAGEMENT_PATH}
             element={
               <AdminProtectedRoute>
-                <ArticleManagementPage />
+                <AdminLayout />
               </AdminProtectedRoute>
             }
-          />
+          >
+            <Route index element={<ArticleManagementPage />} />
+            <Route path="create" element={<ArticleFormPage />} />
+            <Route path=":articleId" element={<ArticleFormPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         {hideFooter ? null : <Footer />}

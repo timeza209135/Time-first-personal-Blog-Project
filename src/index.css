@@ -3,9 +3,31 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+@font-face {
+  font-family: "Article Poppins";
+  src: url("@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Article Poppins";
+  src: url("@fontsource/poppins/files/poppins-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Article Poppins";
+  src: url("@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    --font-admin: 'Article Poppins', var(--font-sans);
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
@@ -129,13 +151,13 @@
     }
 }
 
-/* ขยายความกว้างของ toast แจ้ง error ในหน้า Log in ของ admin */
-[data-sonner-toast].admin-login-toast {
+/* ขยายความกว้างของ toast ในหน้า admin */
+[data-sonner-toast].admin-toast {
   width: min(700px, calc(100vw - 64px));
 }
 
 @media (max-width: 600px) {
-  [data-sonner-toast].admin-login-toast {
+  [data-sonner-toast].admin-toast {
     width: 100%;
   }
 }

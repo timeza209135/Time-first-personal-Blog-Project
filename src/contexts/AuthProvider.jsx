@@ -32,6 +32,10 @@ export function AuthProvider({ children }) {
     return true;
   }, []);
 
+  const adminLogout = useCallback(() => {
+    setIsAdminLoggedIn(false);
+  }, []);
+
   const logout = useCallback(() => {
     setLoggedOut(true);
     setCurrentUser(null);
@@ -75,6 +79,7 @@ export function AuthProvider({ children }) {
       login,
       isAdminLoggedIn,
       adminLogin,
+      adminLogout,
       logout,
       updateProfile,
       updatePassword,
@@ -85,6 +90,7 @@ export function AuthProvider({ children }) {
       login,
       isAdminLoggedIn,
       adminLogin,
+      adminLogout,
       logout,
       updateProfile,
       updatePassword,
