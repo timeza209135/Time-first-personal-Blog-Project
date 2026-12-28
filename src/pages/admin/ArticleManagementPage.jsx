@@ -9,19 +9,14 @@ import { Input } from "@/components/ui/input";
 import { useArticles } from "@/hooks/useArticles";
 import {
   ARTICLE_MANAGEMENT_PATH,
-  articleCategories,
   primaryButtonClass,
+  sortCategories,
 } from "@/lib/admin";
 
 const statusOptions = [
   { value: "all", label: "All statuses" },
   { value: "published", label: "Published" },
   { value: "draft", label: "Draft" },
-];
-
-const categoryOptions = [
-  { value: "all", label: "All categories" },
-  ...articleCategories.map((category) => ({ value: category, label: category })),
 ];
 
 const headClass =
@@ -45,11 +40,16 @@ function ArticleStatus({ status }) {
 }
 
 function ArticleManagementPage() {
-  const { articles, isLoading, deleteArticle } = useArticles();
+  const { articles, categories, isLoading, deleteArticle } = useArticles();
   const [keyword, setKeyword] = useState("");
   const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [articleToDelete, setArticleToDelete] = useState(null);
+  const category = categories.find((item) => item.id === categoryId)?.name;
+  const categoryOptions = [
+    { value: "all", label: "All categories" },
+    ...sortCategories(categories).map(({ id, name }) => ({ value: id, label: name })),
+  ];
 
   // ค้นหาจากชื่อบทความ และกรองตามสถานะกับหมวดหมู่
   const searchText = keyword.trim().toLowerCase();
@@ -108,8 +108,8 @@ function ArticleManagementPage() {
           <AdminSelect
             label="Category"
             placeholder="Category"
-            value={category}
-            onChange={(value) => setCategory(value === "all" ? "" : value)}
+            value={categoryId}
+            onChange={(value) => setCategoryId(value === "all" ? "" : value)}
             options={categoryOptions}
             className="w-full sm:w-[200px]"
           />

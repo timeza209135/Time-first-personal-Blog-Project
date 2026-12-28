@@ -13,26 +13,22 @@ import { Input } from "@/components/ui/input";
 import { useArticles } from "@/hooks/useArticles";
 import {
   ARTICLE_MANAGEMENT_PATH,
-  articleCategories,
   fieldClass,
   labelClass,
   primaryButtonClass,
   secondaryButtonClass,
+  sortCategories,
   textareaClass,
 } from "@/lib/admin";
 
 const AUTHOR_NAME = "Thompson P.";
 const INTRODUCTION_LIMIT = 120;
 const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024;
-const categoryOptions = articleCategories.map((category) => ({
-  value: category,
-  label: category,
-}));
-
 // ฟอร์มเดียวกันสำหรับสร้างและแก้ไขบทความ
 function ArticleForm({ article }) {
   const navigate = useNavigate();
-  const { createArticle, updateArticle, deleteArticle } = useArticles();
+  const { categories, createArticle, updateArticle, deleteArticle } = useArticles();
+  const categoryOptions = sortCategories(categories).map(({ name }) => ({ value: name, label: name }));
   const fileInputRef = useRef(null);
   const isEdit = Boolean(article);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);

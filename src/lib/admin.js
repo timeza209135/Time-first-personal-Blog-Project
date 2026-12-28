@@ -1,6 +1,9 @@
 export const ARTICLE_MANAGEMENT_PATH = "/admin/article-management";
+export const CATEGORY_MANAGEMENT_PATH = "/admin/category-management";
 
-export const articleCategories = ["Cat", "Inspiration", "General"];
+export function sortCategories(categories) {
+  return [...categories].sort((a, b) => a.name.localeCompare(b.name));
+}
 
 export const primaryButtonClass =
   "inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#26231E] px-5 font-admin text-[16px] leading-[24px] font-medium whitespace-nowrap text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:px-10";

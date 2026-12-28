@@ -18,8 +18,10 @@ import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminLayout from "./components/admin/AdminLayout";
 import ArticleManagementPage from "./pages/admin/ArticleManagementPage";
 import ArticleFormPage from "./pages/admin/ArticleFormPage";
+import CategoryManagementPage from "./pages/admin/CategoryManagementPage";
+import CategoryFormPage from "./pages/admin/CategoryFormPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import { ARTICLE_MANAGEMENT_PATH } from "./lib/admin";
+import { ARTICLE_MANAGEMENT_PATH, CATEGORY_MANAGEMENT_PATH } from "./lib/admin";
 
 const memberPaths = ["/profile", "/reset-password", "/admin"];
 
@@ -27,7 +29,8 @@ function App() {
   const location = useLocation();
   const isAdminPage = Boolean(
     matchPath("/admin/login", location.pathname) ||
-      matchPath(`${ARTICLE_MANAGEMENT_PATH}/*`, location.pathname),
+      matchPath(`${ARTICLE_MANAGEMENT_PATH}/*`, location.pathname) ||
+      matchPath(`${CATEGORY_MANAGEMENT_PATH}/*`, location.pathname),
   );
   const hideFooter = isAdminPage || memberPaths.includes(location.pathname);
 
@@ -69,16 +72,22 @@ function App() {
           />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route
-            path={ARTICLE_MANAGEMENT_PATH}
             element={
               <AdminProtectedRoute>
                 <AdminLayout />
               </AdminProtectedRoute>
             }
           >
-            <Route index element={<ArticleManagementPage />} />
-            <Route path="create" element={<ArticleFormPage />} />
-            <Route path=":articleId" element={<ArticleFormPage />} />
+            <Route path={ARTICLE_MANAGEMENT_PATH}>
+              <Route index element={<ArticleManagementPage />} />
+              <Route path="create" element={<ArticleFormPage />} />
+              <Route path=":articleId" element={<ArticleFormPage />} />
+            </Route>
+            <Route path={CATEGORY_MANAGEMENT_PATH}>
+              <Route index element={<CategoryManagementPage />} />
+              <Route path="create" element={<CategoryFormPage />} />
+              <Route path=":categoryId" element={<CategoryFormPage />} />
+            </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
