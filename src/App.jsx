@@ -1,17 +1,26 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider } from "./contexts/AuthProvider";
 import NavBar from "./components/layout/NavBar";
 import Footer from "./components/layout/Footer";
 import ScrollToTop from "./components/layout/ScrollToTop";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import HomePage from "./pages/HomePage";
 import ViewPostPage from "./pages/ViewPostPage";
 import SignUpPage from "./pages/SignUpPage";
 import SignUpSuccessPage from "./pages/SignUpSuccessPage";
 import LoginPage from "./pages/LoginPage";
+import ProfilePage from "./pages/ProfilePage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import AdminPanelPage from "./pages/AdminPanelPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
+const memberPaths = ["/profile", "/reset-password", "/admin"];
+
 function App() {
+  const location = useLocation();
+  const hideFooter = memberPaths.includes(location.pathname);
+
   return (
     // โครงหน้าเว็บทั้งหน้า
     <AuthProvider>
@@ -24,9 +33,33 @@ function App() {
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/signup/success" element={<SignUpSuccessPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <ProtectedRoute>
+                <ResetPasswordPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminPanelPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-        <Footer />
+        {hideFooter ? null : <Footer />}
         <Toaster position="bottom-right" closeButton />
       </div>
     </AuthProvider>
