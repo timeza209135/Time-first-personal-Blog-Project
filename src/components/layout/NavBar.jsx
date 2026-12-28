@@ -21,7 +21,7 @@ const signUpButtonClass =
 const userMenuItems = [
   { to: "/profile", label: "Profile", icon: User },
   { to: "/reset-password", label: "Reset password", icon: RotateCcw },
-  { to: "/admin", label: "Admin panel", icon: Shield },
+  { to: "/admin/login", label: "Admin panel", icon: Shield },
 ];
 
 function NavBar() {
