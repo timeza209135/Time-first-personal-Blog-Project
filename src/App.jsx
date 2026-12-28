@@ -5,6 +5,7 @@ import NavBar from "./components/layout/NavBar";
 import Footer from "./components/layout/Footer";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import AdminProtectedRoute from "./components/auth/AdminProtectedRoute";
 import HomePage from "./pages/HomePage";
 import ViewPostPage from "./pages/ViewPostPage";
 import SignUpPage from "./pages/SignUpPage";
@@ -13,20 +14,24 @@ import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminPanelPage from "./pages/AdminPanelPage";
+import AdminLoginPage from "./pages/admin/AdminLoginPage";
+import ArticleManagementPage from "./pages/admin/ArticleManagementPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 const memberPaths = ["/profile", "/reset-password", "/admin"];
+const adminPaths = ["/admin/login", "/admin/article-management"];
 
 function App() {
   const location = useLocation();
-  const hideFooter = memberPaths.includes(location.pathname);
+  const isAdminPage = adminPaths.includes(location.pathname);
+  const hideFooter = isAdminPage || memberPaths.includes(location.pathname);
 
   return (
     // โครงหน้าเว็บทั้งหน้า
     <AuthProvider>
       <div className="min-h-screen bg-[#F9F8F6] font-sans text-stone-800">
         <ScrollToTop />
-        <NavBar />
+        {isAdminPage ? null : <NavBar />}
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/post/:postId" element={<ViewPostPage />} />
@@ -55,6 +60,15 @@ function App() {
               <ProtectedRoute>
                 <AdminPanelPage />
               </ProtectedRoute>
+            }
+          />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin/article-management"
+            element={
+              <AdminProtectedRoute>
+                <ArticleManagementPage />
+              </AdminProtectedRoute>
             }
           />
           <Route path="*" element={<NotFoundPage />} />

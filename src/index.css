@@ -129,6 +129,17 @@
     }
 }
 
+/* ขยายความกว้างของ toast แจ้ง error ในหน้า Log in ของ admin */
+[data-sonner-toast].admin-login-toast {
+  width: min(700px, calc(100vw - 64px));
+}
+
+@media (max-width: 600px) {
+  [data-sonner-toast].admin-login-toast {
+    width: 100%;
+  }
+}
+
 .markdown {
   font-size: 16px;
   font-weight: 400;

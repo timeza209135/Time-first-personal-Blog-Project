@@ -5,6 +5,7 @@ import { createMockUser, isMockLoginValid } from "@/lib/auth";
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loggedOut, setLoggedOut] = useState(false);
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
 
   useEffect(() => {
     localStorage.removeItem("blog-registered-users");
@@ -18,6 +19,16 @@ export function AuthProvider({ children }) {
 
     setLoggedOut(false);
     setCurrentUser(createMockUser(email, password));
+    return true;
+  }, []);
+
+  // จำลองการเข้าสู่ระบบของ admin แยกจากสมาชิกทั่วไป
+  const adminLogin = useCallback((email, password) => {
+    if (!isMockLoginValid(email, password)) {
+      return false;
+    }
+
+    setIsAdminLoggedIn(true);
     return true;
   }, []);
 
@@ -62,11 +73,22 @@ export function AuthProvider({ children }) {
       isLoggedIn: Boolean(currentUser),
       loggedOut,
       login,
+      isAdminLoggedIn,
+      adminLogin,
       logout,
       updateProfile,
       updatePassword,
     }),
-    [currentUser, loggedOut, login, logout, updateProfile, updatePassword],
+    [
+      currentUser,
+      loggedOut,
+      login,
+      isAdminLoggedIn,
+      adminLogin,
+      logout,
+      updateProfile,
+      updatePassword,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
