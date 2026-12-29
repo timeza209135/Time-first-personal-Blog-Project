@@ -7,22 +7,26 @@ import {
   Folder,
   LogOut,
   Menu,
-  RotateCcw,
   User,
   X,
 } from "lucide-react";
 import logoImg from "@/assets/hh..png";
 import { ArticlesProvider } from "@/contexts/ArticlesProvider";
 import { useAuth } from "@/hooks/useAuth";
-import { ARTICLE_MANAGEMENT_PATH, CATEGORY_MANAGEMENT_PATH } from "@/lib/admin";
+import {
+  ADMIN_NOTIFICATION_PATH,
+  ADMIN_PROFILE_PATH,
+  ADMIN_RESET_PASSWORD_PATH,
+  ARTICLE_MANAGEMENT_PATH,
+  CATEGORY_MANAGEMENT_PATH,
+} from "@/lib/admin";
 
-// เมนูที่ยังไม่ได้ทำ จะแสดงไว้ก่อนโดยยังกดไม่ได้
 const menuItems = [
   { to: ARTICLE_MANAGEMENT_PATH, label: "Article management", icon: FileText },
   { to: CATEGORY_MANAGEMENT_PATH, label: "Category management", icon: Folder },
-  { label: "Profile", icon: User },
-  { label: "Notification", icon: Bell },
-  { label: "Reset password", icon: RotateCcw },
+  { to: ADMIN_PROFILE_PATH, label: "Profile", icon: User },
+  { to: ADMIN_NOTIFICATION_PATH, label: "Notification", icon: Bell },
+  { to: ADMIN_RESET_PASSWORD_PATH, label: "Reset password", icon: Bell },
 ];
 
 const menuItemClass =
@@ -86,35 +90,23 @@ function AdminLayout() {
           </div>
 
           <nav aria-label="Admin menu">
-            {menuItems.map(({ to, label, icon: Icon }) =>
-              to ? (
-                <NavLink
-                  key={label}
-                  to={to}
-                  onClick={closeSidebar}
-                  className={({ isActive }) =>
-                    `${menuItemClass} ${
-                      isActive
-                        ? "bg-[#DAD6D1] text-[#43403B]"
-                        : "text-[#75716B] hover:bg-[#E5E3DF]"
-                    }`
-                  }
-                >
-                  <Icon className="size-5 shrink-0" strokeWidth={1.75} />
-                  {label}
-                </NavLink>
-              ) : (
-                <span
-                  key={label}
-                  aria-disabled="true"
-                  title="Coming soon"
-                  className={`${menuItemClass} cursor-not-allowed text-[#75716B]`}
-                >
-                  <Icon className="size-5" strokeWidth={1.75} />
-                  {label}
-                </span>
-              ),
-            )}
+            {menuItems.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                onClick={closeSidebar}
+                className={({ isActive }) =>
+                  `${menuItemClass} ${
+                    isActive
+                      ? "bg-[#DAD6D1] text-[#43403B]"
+                      : "text-[#75716B] hover:bg-[#E5E3DF]"
+                  }`
+                }
+              >
+                <Icon className="size-5 shrink-0" strokeWidth={1.75} />
+                {label}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="mt-auto pb-4">

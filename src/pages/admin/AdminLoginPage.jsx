@@ -22,20 +22,28 @@ function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [hasError, setHasError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // กด Log in แล้วจำลองผลสำเร็จหรือไม่สำเร็จ โดยยังไม่บันทึกข้อมูลจริง
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
 
-    if (!adminLogin(email, password)) {
-      setHasError(true);
-      showLoginError();
-      return;
+    setIsSubmitting(true);
+    try {
+      if (!(await adminLogin(email, password))) {
+        setHasError(true);
+        showLoginError();
+        return;
+      }
+
+      setHasError(false);
+      toast.dismiss(ERROR_TOAST_ID);
+      navigate("/admin/article-management");
+    } catch {
+      showAdminError("Could not log in", "The browser could not verify your password. Please try again.", ERROR_TOAST_ID);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setHasError(false);
-    toast.dismiss(ERROR_TOAST_ID);
-    navigate("/admin/article-management");
   };
 
   const inputClassName = `mt-1 h-12 rounded-lg bg-white px-4 font-['Poppins'] text-[16px] leading-[24px] shadow-none placeholder:text-[#75716B] focus-visible:ring-0 aria-invalid:border-[#F04438] aria-invalid:ring-0 md:text-[16px] ${
@@ -101,7 +109,8 @@ function AdminLoginPage() {
           <div className="mt-3 flex justify-center">
             <button
               type="submit"
-              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-[#26231E] px-10 font-['Poppins'] text-[16px] leading-[24px] font-medium text-white hover:opacity-90"
+              disabled={isSubmitting}
+              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-[#26231E] px-10 font-['Poppins'] text-[16px] leading-[24px] font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Log in
             </button>
