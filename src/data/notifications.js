@@ -22,3 +22,21 @@ export const mockNotifications = [
     postId: null,
   },
 ];
+
+export const mockAdminNotifications = [
+  {
+    id: "admin-comment-1",
+    actor: "Jacob Lash",
+    action: "commented on",
+    comment: "I loved this article! It really explains why my cat is so independent yet loving. The purring section was super interesting.",
+    time: "4 hours ago",
+    postId: 2,
+  },
+  {
+    id: "admin-like-1",
+    actor: "Jacob Lash",
+    action: "liked",
+    time: "4 hours ago",
+    postId: 2,
+  },
+];

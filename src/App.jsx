@@ -20,18 +20,25 @@ import ArticleManagementPage from "./pages/admin/ArticleManagementPage";
 import ArticleFormPage from "./pages/admin/ArticleFormPage";
 import CategoryManagementPage from "./pages/admin/CategoryManagementPage";
 import CategoryFormPage from "./pages/admin/CategoryFormPage";
+import AdminProfilePage from "./pages/admin/AdminProfilePage";
+import AdminNotificationPage from "./pages/admin/AdminNotificationPage";
+import AdminResetPasswordPage from "./pages/admin/AdminResetPasswordPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import { ARTICLE_MANAGEMENT_PATH, CATEGORY_MANAGEMENT_PATH } from "./lib/admin";
+import {
+  ADMIN_NOTIFICATION_PATH,
+  ADMIN_PROFILE_PATH,
+  ADMIN_RESET_PASSWORD_PATH,
+  ARTICLE_MANAGEMENT_PATH,
+  CATEGORY_MANAGEMENT_PATH,
+} from "./lib/admin";
 
 const memberPaths = ["/profile", "/reset-password", "/admin"];
 
 function App() {
   const location = useLocation();
-  const isAdminPage = Boolean(
-    matchPath("/admin/login", location.pathname) ||
-      matchPath(`${ARTICLE_MANAGEMENT_PATH}/*`, location.pathname) ||
-      matchPath(`${CATEGORY_MANAGEMENT_PATH}/*`, location.pathname),
-  );
+  const isAdminPage =
+    Boolean(matchPath("/admin/*", location.pathname)) &&
+    !matchPath("/admin", location.pathname);
   const hideFooter = isAdminPage || memberPaths.includes(location.pathname);
 
   return (
@@ -88,6 +95,9 @@ function App() {
               <Route path="create" element={<CategoryFormPage />} />
               <Route path=":categoryId" element={<CategoryFormPage />} />
             </Route>
+            <Route path={ADMIN_PROFILE_PATH} element={<AdminProfilePage />} />
+            <Route path={ADMIN_NOTIFICATION_PATH} element={<AdminNotificationPage />} />
+            <Route path={ADMIN_RESET_PASSWORD_PATH} element={<AdminResetPasswordPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

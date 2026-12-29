@@ -1,11 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AuthContext } from "@/contexts/auth-context";
-import { createMockUser, isMockLoginValid } from "@/lib/auth";
+import {
+  createMockUser,
+  isMockLoginValid,
+  loadMockAdminProfile,
+  saveMockAdminPassword,
+  saveMockAdminProfile,
+  verifyMockAdminPassword,
+} from "@/lib/auth";
 
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loggedOut, setLoggedOut] = useState(false);
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const [adminProfile, setAdminProfile] = useState(null);
+  const adminSession = useRef(null);
 
   useEffect(() => {
     localStorage.removeItem("blog-registered-users");
@@ -23,18 +31,41 @@ export function AuthProvider({ children }) {
   }, []);
 
   // จำลองการเข้าสู่ระบบของ admin แยกจากสมาชิกทั่วไป
-  const adminLogin = useCallback((email, password) => {
-    if (!isMockLoginValid(email, password)) {
+  const adminLogin = useCallback(async (email, password) => {
+    if (!isMockLoginValid(email, password) || !(await verifyMockAdminPassword(email, password))) {
       return false;
     }
 
-    setIsAdminLoggedIn(true);
+    adminSession.current = { password };
+    setAdminProfile(loadMockAdminProfile(email));
     return true;
   }, []);
 
   const adminLogout = useCallback(() => {
-    setIsAdminLoggedIn(false);
+    adminSession.current = null;
+    setAdminProfile(null);
   }, []);
+
+  const updateAdminProfile = useCallback(({ name, username, avatar, bio }) => {
+    if (!adminProfile) return false;
+
+    const nextProfile = { ...adminProfile, name, username, avatar, bio };
+    if (!saveMockAdminProfile(nextProfile)) return false;
+
+    setAdminProfile(nextProfile);
+    return true;
+  }, [adminProfile]);
+
+  const updateAdminPassword = useCallback(async (currentPassword, newPassword) => {
+    if (!adminProfile || newPassword.length < 8) return false;
+
+    const session = adminSession.current;
+    if (!session || session.password !== currentPassword) return false;
+
+    await saveMockAdminPassword(adminProfile.email, newPassword);
+    session.password = newPassword;
+    return true;
+  }, [adminProfile]);
 
   const logout = useCallback(() => {
     setLoggedOut(true);
@@ -77,9 +108,12 @@ export function AuthProvider({ children }) {
       isLoggedIn: Boolean(currentUser),
       loggedOut,
       login,
-      isAdminLoggedIn,
+      adminProfile,
+      isAdminLoggedIn: Boolean(adminProfile),
       adminLogin,
       adminLogout,
+      updateAdminProfile,
+      updateAdminPassword,
       logout,
       updateProfile,
       updatePassword,
@@ -88,9 +122,11 @@ export function AuthProvider({ children }) {
       currentUser,
       loggedOut,
       login,
-      isAdminLoggedIn,
+      adminProfile,
       adminLogin,
       adminLogout,
+      updateAdminProfile,
+      updateAdminPassword,
       logout,
       updateProfile,
       updatePassword,

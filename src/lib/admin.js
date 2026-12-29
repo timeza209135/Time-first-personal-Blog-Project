@@ -1,5 +1,8 @@
 export const ARTICLE_MANAGEMENT_PATH = "/admin/article-management";
 export const CATEGORY_MANAGEMENT_PATH = "/admin/category-management";
+export const ADMIN_PROFILE_PATH = "/admin/profile";
+export const ADMIN_NOTIFICATION_PATH = "/admin/notification";
+export const ADMIN_RESET_PASSWORD_PATH = "/admin/reset-password";
 
 export function sortCategories(categories) {
   return [...categories].sort((a, b) => a.name.localeCompare(b.name));
